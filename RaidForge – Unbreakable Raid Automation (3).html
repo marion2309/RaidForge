@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RaidForge – Unbreakable Raid Automation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eeeaf8;--pn:#fff;--pn2:#f6f3fd;--ink:#1e1838;--mut:#6a6388;--ln:#d9d2ee;--ac:#6a3fe0;--gold:#a9710a;--pink:#c2339f;--ok:#0f7d58;--err:#c23a2a;--wr:#a9710a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15112b;--pn:#1f1a3d;--pn2:#271f4d;--ink:#f1edff;--mut:#a69fc9;--ln:#3a3265;--ac:#9a77ff;--gold:#f5c04a;--pink:#f06ad6;--ok:#4ad6a0;--err:#ff7b6b;--wr:#f5c04a}}
+:root[data-theme="dark"]{--bg:#15112b;--pn:#1f1a3d;--pn2:#271f4d;--ink:#f1edff;--mut:#a69fc9;--ln:#3a3265;--ac:#9a77ff;--gold:#f5c04a;--pink:#f06ad6;--ok:#4ad6a0;--err:#ff7b6b;--wr:#f5c04a}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Nunito,system-ui,sans-serif;min-height:100vh}
+h1,h2,.hd{font-family:'Lilita One',Impact,sans-serif;font-weight:400;letter-spacing:.3px;margin:0}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:2px solid var(--ln)}
+h1{font-size:28px}h1 span{color:var(--gold)}
+.sub{color:var(--mut);font-size:13px;max-width:520px}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:99px;background:var(--pn2);border:1.5px solid var(--ln);font-weight:800;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.s-run .dot{background:var(--ok)}.s-rec .dot{background:var(--wr);animation:p 1s infinite}.s-off .dot{background:var(--err)}.s-done .dot{background:var(--ac)}
+@keyframes p{50%{opacity:.25}}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;padding:18px 22px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--pn);border:2px solid var(--ln);border-radius:18px;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:800 14px Nunito,sans-serif;border:2px solid var(--ln);background:var(--pn2);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff}.dng{color:var(--err)}
+.sp{flex:1}
+.canvas{background-image:radial-gradient(var(--ln) 1.2px,transparent 1.2px);background-size:20px 20px;border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 30px;border:2px dashed var(--ln)}
+.node{position:relative;background:var(--pn);border:2.5px solid var(--ln);border-radius:14px 14px 22px 14px;padding:12px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,box-shadow .2s}
+.node::after{content:"";position:absolute;right:-31px;top:50%;width:30px;border-top:3px dotted var(--mut)}
+.node:last-child::after{display:none}
+.node .t{display:flex;gap:8px;align-items:center;font-weight:800;line-height:1.2}.ic{font-size:22px}
+.node small{color:var(--mut)}
+.st-done{border-color:var(--ok)}.st-run{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent)}
+.badge{position:absolute;top:-11px;right:10px;font-size:12px;font-weight:800;padding:1px 10px;border-radius:99px;background:var(--pn2);border:1.5px solid var(--ln)}
+.st-done .badge{color:var(--ok);border-color:var(--ok)}.st-run .badge{color:var(--ac);border-color:var(--ac)}
+.cfg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+input[type=number]{width:92px;padding:4px 6px;border-radius:8px;border:1.5px solid var(--ln);background:var(--pn2);color:var(--ink);font:inherit}
+.br{display:flex;gap:6px;font-size:12px;font-weight:800}.br span{padding:2px 8px;border-radius:8px;background:var(--pn2)}
+.br .y{color:var(--ok)}.br .n{color:var(--wr)}
+.ctl{display:flex;gap:4px;margin-top:2px}.ctl button{padding:2px 8px;font-size:12px}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;color:var(--mut);font-size:13px}
+.raids{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.rc{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--pn2);border:2px solid var(--ln)}
+.rc.d{background:var(--ok);border-color:var(--ok);color:#fff}.rc.c{border-color:var(--ac);color:var(--ac)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.log,.jr{height:250px;overflow:auto;font-size:13px;margin:8px 0 0;padding:0;list-style:none}
+.log li{padding:3px 0;border-bottom:1px solid var(--ln)}.log b{color:var(--mut);font-weight:600;margin-right:6px}
+.k-ok{color:var(--ok)}.k-warn{color:var(--wr)}.k-err{color:var(--err)}
+.jr{white-space:pre-wrap;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+.phone{background:#0d0a1f;border-radius:28px;border:6px solid #2d2556;padding:10px;color:#f1edff;min-height:300px;display:flex;flex-direction:column;gap:8px}
+.res{display:flex;justify-content:space-between;font-weight:800;font-size:12.5px}
+.scr{flex:1;border-radius:16px;background:linear-gradient(#2a2160,#1a1440);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;position:relative;min-height:190px}
+.big{font-size:44px}.pb{width:80%;height:10px;background:#0d0a1f;border-radius:9px;overflow:hidden}.pb i{display:block;height:100%;background:#f5c04a;transition:width .3s}
+.pop{position:absolute;inset:18% 8%;background:#fff;color:#2b2347;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;box-shadow:0 8px 30px #000a}
+.pop button{background:#6a3fe0;color:#fff;border-color:#6a3fe0;padding:4px 16px}
+.proof{display:grid;gap:6px;margin-top:12px;font-size:13.5px}.proof div{display:flex;gap:8px}
+.scn{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+h2{font-size:19px}
+html:root:not([data-theme="x"]){--bg:#4a9a3c;--pn:#4b3524;--pn2:#6a4b33;--ink:#fff4d6;--mut:#e0c995;--ln:#2b1b0f;--ac:#4fb0ff;--gold:#ffd24a;--pink:#ff6fe0;--ok:#8ff05a;--err:#ff7a66;--wr:#ffc94d}
+body{background:linear-gradient(#7fd0ff 0,#bfe9ff 150px,#6fc24a 150px,#3f8f35 100%) fixed}
+header{background:repeating-linear-gradient(90deg,#6a4b33 0 140px,#5a3f2b 140px 144px);border-bottom:5px solid #e8a317;box-shadow:0 6px 0 #2b1b0f}
+h1{font-size:38px;color:#ffd24a;text-shadow:0 3px 0 #b36a00,0 6px 0 #2b1b0f,0 0 14px #0006}h1 span{color:#fff}
+h2{color:var(--gold);text-shadow:0 2px 0 var(--ln)}
+.card{background:linear-gradient(#58402c,#4b3524);border:3px solid var(--ln);border-radius:16px;box-shadow:inset 0 0 0 3px #7a5a3d,0 5px 0 var(--ln)}
+button{background:linear-gradient(#9a7a56,#6a4b33);border:2px solid var(--ln);border-bottom-width:5px;border-radius:10px;color:#fff;text-shadow:0 2px 0 #0008}
+button:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px}
+.pri{background:linear-gradient(#b2f566,#5fb32a);border-color:#2f6a12}.dng{background:linear-gradient(#ff9a84,#d23c2a);border-color:#7a1d12;color:#fff}
+.canvas{background-color:#3a8a33;background-image:linear-gradient(#0003 1px,transparent 1px),linear-gradient(90deg,#0003 1px,transparent 1px);background-size:32px 32px;border:3px solid var(--ln)}
+.node{background:linear-gradient(#6a4b33,#4b3524);border:3px solid var(--ln);box-shadow:inset 0 0 0 2px #8a6a48,0 4px 0 var(--ln)}
+.node::after{border-top:4px dashed #ffd24a}
+.st-done{border-color:#2f6a12;box-shadow:inset 0 0 0 2px #8ff05a,0 4px 0 #1f4a0c}
+.st-run{border-color:#ffd24a;box-shadow:inset 0 0 0 2px #ffd24a,0 0 0 5px #ffd24a66,0 4px 0 var(--ln)}
+.badge{background:#2b1b0f;color:#fff;border-color:#ffd24a}.st-done .badge{color:var(--ok);border-color:var(--ok)}.st-run .badge{color:#ffd24a;border-color:#ffd24a}
+input[type=number]{background:#2b1b0f;color:#fff4d6;border-color:#8a6a48}
+.br span,.pill{background:#2b1b0f}.pill{border-color:#8a6a48}
+.rc{background:#2b1b0f;color:var(--mut);border-color:#8a6a48;border-radius:50%}.rc.d{background:linear-gradient(#b2f566,#5fb32a);color:#fff;border-color:#2f6a12}.rc.c{border-color:#ffd24a;color:#ffd24a}
+.log li{border-bottom-color:#2b1b0f}
+.phone{background:#2b1b0f;border-color:#e8a317;border-radius:30px}
+.scr{background:linear-gradient(#5fc0ff,#a6e4ff 48%,#6fc24a 48%,#3f8f35);color:#fff;text-shadow:0 2px 0 #0009}
+.sub{color:#e0c995}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header>
+ <div><h1>Raid<span>Forge</span></h1><div class="sub">Draw a raid routine, fixate it, queue it. The engine journals every step, so a dropped connection or a restarted server never repeats work or double-spends gems.</div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill" id="netp"></span><span class="pill" id="engp"></span></div>
+</header>
+<main>
+ <section>
+  <div class="card">
+   <div class="bar"><h2>Workflow canvas</h2><span class="sp"></span>
+    <button class="pri" id="run">Fixate &amp; queue</button><button id="reset">Reset</button></div>
+   <div class="canvas" id="cv"></div>
+   <div class="pal" id="pal"></div>
+   <div class="raids" id="raids" aria-label="Raid progress"></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+   <h2>Break it on purpose</h2>
+   <div class="bar" style="margin-top:10px">
+    <button class="dng" id="drop">Drop network</button><button id="rest">Restore network</button><button class="dng" id="crash">Crash server</button>
+    <button id="spd">Speed 1×</button>
+    <label class="scn"><input type="checkbox" id="scn" checked> Auto-fail during raid 4 (network drop, then server restart)</label></div>
+   <div class="sub">The game state lives on the emulator, not in the engine. Reload this page mid-run and the engine also resumes from its journal.</div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Activity log</h2><ul class="log" id="log"></ul></div>
+   <div class="card"><h2>Durable journal</h2><pre class="jr" id="jr"></pre></div>
+  </div>
+ </section>
+ <aside>
+  <div class="card"><h2>Live game screen</h2><div class="phone" id="ph" style="margin-top:10px"></div>
+   <div class="proof" id="proof"></div></div>
+ </aside>
+</main>
+<script>
+const $=s=>document.querySelector(s),fmt=n=>n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1e3)+'k';
+const KEY='raidforge.v1';
+const T={verify:['🛡️','Verify Army & Spells Ready'],search:['🔍','Search for Match'],cond:['🔀','Condition'],retrain:['🏠','Return Home & Retrain Army'],walls:['🧱','Dump Excess Loot into Walls'],loop:['🔁','Loop for N Raids']};
+const defWF=()=>[{t:'verify'},{t:'search'},{t:'cond',min:800000,dead:true},{t:'retrain',gem:true},{t:'walls',keep:600000},{t:'loop',n:10}];
+const newG=()=>({screen:'home',popup:null,gold:420000,elixir:380000,gems:500,army:100,spells:true,walls:0,trophies:1800,prog:0,base:null});
+const newJ=()=>({raid:1,step:0,done:0,ledger:{},gemsSpent:0,recov:0,inj:false,bt:{},finished:false});
+let S={wf:defWF(),locked:false,running:false,J:null,G:null,log:[]},net=true,speed=1,eid=0,eng='idle',ck='';
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+function L(k,m){S.log.push({k,m,t:new Date().toLocaleTimeString([], {hour12:false})});if(S.log.length>120)S.log.shift();save()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms/speed));
+const chk=id=>{if(id!==eid)throw'abort'};
+async function tk(id,ms){await sleep(ms);chk(id);await guard(id)}
+async function guard(id){const G=S.G;
+ if(!net&&!G.popup){G.popup='conn';L('warn','Screen check: “Connection Lost” popup detected')}
+ if(G.popup){S.J.recov++;eng='rec';save();
+  while(!net){await sleep(500);chk(id)}
+  L('ok','Network is back. Tapping “Reload”');await sleep(800);chk(id);
+  G.popup=null;if(G.screen==='searching'||G.screen==='scout'){G.screen='home';G.base=null}
+  eng='run';L('ok',`Re-inspected screen: “${G.screen}”. Resuming the same step`)}}
+const mk=()=>({g:200000+Math.random()*600000|0,e:200000+Math.random()*600000|0,dead:Math.random()<.45});
+async function search(id){const G=S.G;G.screen='searching';save();await tk(id,900);G.base=mk();G.screen='scout';
+ L('info',`Scouted base: ${fmt(G.base.g+G.base.e)} loot, ${G.base.dead?'dead base':'active base'}`)}
+async function exec(id,w){const G=S.G,J=S.J;
+ if(w.t==='verify'){L('info',`Raid ${J.raid}: verifying army & spells`);await tk(id,600);
+  if(G.army<100){L('warn','Army incomplete, waiting for training');while(G.army<100){await tk(id,350);G.army+=20;save()}}
+  G.spells=true;L('ok','Army 100%, spells ready')}
+ else if(w.t==='search'){if(G.screen==='home')await search(id);else L('info',`Search skipped, screen already “${G.screen}”`)}
+ else if(w.t==='cond'){
+  if(G.screen==='home')await search(id);
+  while(G.screen==='scout'){const b=G.base,loot=b.g+b.e,ok=loot>w.min&&(!w.dead||b.dead);
+   if(ok){L('ok',`Condition TRUE (${fmt(loot)}${w.dead?', dead base':''}). Executing saved deployment pattern`);G.screen='battle';G.prog=0;J.bt[J.raid]=(J.bt[J.raid]||0)+1;save()}
+   else{L('info',`Condition FALSE (${fmt(loot)}, ${b.dead?'dead':'active'}). Click Next`);G.screen='searching';save();await tk(id,700);G.base=mk();G.screen='scout';save()}}
+  if(G.screen==='battle'){
+   while(G.prog<100){await tk(id,380);G.prog=Math.min(100,G.prog+10);save();
+    if($('#scn').checked&&J.raid===4&&!J.inj&&G.prog>=40){J.inj=true;save();L('err','Fault injected: network drop now, server restart in 1s');drop();setTimeout(crash,1000);setTimeout(rest,5500)}}
+   const b=G.base;G.gold+=b.g;G.elixir+=b.e;G.trophies+=28;G.army=0;G.screen='results';L('ok',`Battle won. Banked ${fmt(b.g+b.e)} loot (once)`)}}
+ else if(w.t==='retrain'){
+  if(G.screen==='results'){await tk(id,500);G.screen='home';L('info','Returned home')}
+  if(G.army<100){const k='gem:'+J.raid;
+   if(w.gem){if(!J.ledger[k]){J.ledger[k]=1;G.gems-=20;J.gemsSpent+=20;G.army=100;L('ok',`Gem boost: −20 gems (ledger key ${k})`);await tk(id,700)}
+    else{G.army=100;L('warn',`Ledger key ${k} exists. Gems not spent again`)}}
+   else{L('info','Retraining army');while(G.army<100){await tk(id,350);G.army=Math.min(100,G.army+20);save()}}}
+  else L('info','Army already trained. Nothing to redo')}
+ else if(w.t==='walls'){const k='walls:'+J.raid;await tk(id,600);
+  if(!J.ledger[k]){const x=G.gold-w.keep;J.ledger[k]=1;if(x>0){G.gold-=x;G.walls+=x;L('ok',`Walls upgraded with ${fmt(x)} gold`)}else L('info','No excess gold to dump')}
+  else L('warn',`Ledger key ${k} exists. Walls step not repeated`)}}
+async function run(){const id=++eid,J=S.J;eng='run';S.running=true;save();
+ try{while(true){const w=S.wf[J.step];
+  if(!w){fin();return}
+  if(w.t==='loop'){J.done=J.raid;L('ok',`Raid ${J.raid}/${w.n} complete`);
+   if(J.raid>=w.n){fin();return}J.raid++;J.step=0;save();continue}
+  await exec(id,w);chk(id);J.step++;save()}}
+ catch(e){if(e!=='abort')throw e}}
+function fin(){S.J.finished=true;S.running=false;eng='done';L('ok','Routine finished. All raids complete');save()}
+function boot(){const J=S.J;eng='boot';L('info',`Server boot. Journal found: raid ${J.raid}, step ${J.step+1}, ${Object.keys(J.ledger).length} ledger keys`);
+ L('info',`Inspecting live screen: “${S.G.screen}”${S.G.popup?' with popup':''}`);run()}
+function crash(){if(!S.running||eng==='off')return;eid++;eng='off';L('err','Automation server killed. In-memory state lost');setTimeout(boot,2500)}
+function drop(){net=false;L('err','Network dropped');save()}
+function rest(){net=true;L('ok','Network restored');save()}
+function start(){S.locked=true;if(!S.J||S.J.finished){S.J=newJ();S.G=newG();S.log=[]}
+ L('info','Workflow fixated and queued');run()}
+$('#run').onclick=()=>{if(!S.running)start()};
+$('#reset').onclick=()=>{eid++;eng='idle';net=true;S={wf:defWF(),locked:false,running:false,J:null,G:null,log:[]};ck='';save()};
+$('#drop').onclick=drop;$('#rest').onclick=rest;$('#crash').onclick=crash;
+$('#spd').onclick=e=>{speed=speed===1?3:1;e.target.textContent=`Speed ${speed}×`};
+function mv(i,d){const a=S.wf;if(a[i+d]){[a[i],a[i+d]]=[a[i+d],a[i]];ck='';save()}}
+function cfgHTML(w,i){const d=S.locked?'disabled':'';
+ if(w.t==='cond')return `<div class="cfg">Loot above <input type=number step=50000 value=${w.min} ${d} data-i=${i} data-f=min> <label><input type=checkbox ${w.dead?'checked':''} ${d} data-i=${i} data-f=dead> dead base</label></div><div class="br"><span class="n">No: Click Next</span><span class="y">Yes: saved deployment</span></div>`;
+ if(w.t==='retrain')return `<div class="cfg"><label><input type=checkbox ${w.gem?'checked':''} ${d} data-i=${i} data-f=gem> Boost with gems (once per raid)</label></div>`;
+ if(w.t==='walls')return `<div class="cfg">Keep gold <input type=number step=50000 value=${w.keep} ${d} data-i=${i} data-f=keep></div>`;
+ if(w.t==='loop')return `<div class="cfg">Raids <input type=number min=1 max=50 value=${w.n} ${d} data-i=${i} data-f=n></div>`;
+ return `<small>${w.t==='verify'?'Waits until the army is full':'Finds a new base'}</small>`}
+function render(){const J=S.J,G=S.G,run=S.running;
+ const stat=i=>!J?'':J.finished?'done':i<J.step?'done':i===J.step&&run?'run':'';
+ const sig=JSON.stringify([S.wf.map((w,i)=>w.t+stat(i)),S.locked,run,J&&J.raid]);
+ if(sig!==ck){ck=sig;$('#cv').innerHTML=S.wf.map((w,i)=>`<div class="node ${stat(i)?'st-'+stat(i):''}"><span class="badge">${stat(i)==='done'?'done':stat(i)==='run'?'running':'#'+(i+1)}</span><div class="t"><span class="ic">${T[w.t][0]}</span>${T[w.t][1]}</div>${cfgHTML(w,i)}${S.locked?'':`<div class="ctl"><button data-m=${i} data-d=-1 aria-label="Move earlier">←</button><button data-m=${i} data-d=1 aria-label="Move later">→</button><button data-x=${i}>Remove</button></div>`}</div>`).join('');
+  $('#pal').innerHTML=S.locked?'Workflow is fixated. Reset to edit.':'Add block: '+Object.keys(T).map(t=>`<button data-a=${t}>${T[t][0]} ${T[t][1]}</button>`).join('');
+  $('#run').textContent=run?'Running…':J&&J.finished?'Run again':S.locked?'Resume queue':'Fixate & queue';$('#run').disabled=run}
+ const lp=S.wf.find(w=>w.t==='loop'),n=lp?lp.n:1;
+ $('#raids').innerHTML=Array.from({length:n},(_,k)=>`<span class="rc ${J&&k<J.done?'d':J&&!J.finished&&k+1===J.raid?'c':''}" title="Raid ${k+1}">${k+1}</span>`).join('');
+ const em={idle:['Idle',''],run:['Running','s-run'],rec:['Recovering','s-rec'],off:['Server offline','s-off'],boot:['Booting from journal','s-rec'],done:['Finished','s-done']}[eng];
+ $('#engp').className='pill '+em[1];$('#engp').innerHTML=`<i class=dot></i>Engine: ${em[0]}`;
+ $('#netp').className='pill '+(net?'s-run':'s-off');$('#netp').innerHTML=`<i class=dot></i>Network: ${net?'online':'down'}`;
+ $('#log').innerHTML=S.log.slice().reverse().map(l=>`<li class="k-${l.k}"><b>${l.t}</b>${l.m}</li>`).join('')||'<li>Nothing yet. Press “Fixate & queue”.</li>';
+ $('#jr').textContent=J?JSON.stringify({raidsCompleted:J.done,currentRaid:J.raid,nextStep:J.step+1,ledger:J.ledger,gemsSpent:J.gemsSpent,recoveries:J.recov,battlesPerRaid:J.bt},null,1):'No journal yet.';
+ const g=G||newG(),sc={home:`<div class=big>🏰</div><b>Home village</b><small>Army ${g.army}% · Spells ${g.spells?'ready':'none'}</small>`,searching:`<div class=big>🔍</div><b>Searching for a match…</b>`,
+  scout:`<div class=big>🗺️</div><b>${g.base?fmt(g.base.g+g.base.e)+' loot':''}</b><small>${g.base?(g.base.dead?'Dead base':'Active base'):''}</small>`,
+  battle:`<div class=big>⚔️</div><b>Battle in progress</b><div class=pb><i style="width:${g.prog}%"></i></div>`,results:`<div class=big>🏆</div><b>Victory</b><small>Loot banked</small>`}[g.screen];
+ $('#ph').innerHTML=`<div class=res><span>🪙 ${fmt(g.gold)}</span><span>🧪 ${fmt(g.elixir)}</span><span>💎 ${g.gems}</span><span>🏆 ${g.trophies}</span></div><div class=scr>${sc}${g.popup?`<div class=pop>Connection Lost<small>Reload game?</small><button disabled>Reload</button></div>`:''}</div><div class=res><span>🧱 Walls +${fmt(g.walls)}</span><span>${J?'Raid '+J.raid:'No run'}</span></div>`;
+ const bt=J?Object.values(J.bt):[],gk=J?Object.keys(J.ledger).filter(k=>k[0]==='g').length:0;
+ $('#proof').innerHTML=J?`<div class="${bt.every(v=>v===1)?'k-ok':'k-err'}">${bt.every(v=>v===1)?'✔':'✘'} No finished raid was fought twice</div><div class="${J.gemsSpent===gk*20?'k-ok':'k-err'}">${J.gemsSpent===gk*20?'✔':'✘'} Gems spent exactly once per key (${J.gemsSpent})</div><div>↻ Recoveries performed: ${J.recov}</div>`:'';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.locked)return;
+ if(b.dataset.m!==undefined)mv(+b.dataset.m,+b.dataset.d);
+ else if(b.dataset.x!==undefined){S.wf.splice(+b.dataset.x,1);ck='';save()}
+ else if(b.dataset.a){const t=b.dataset.a;S.wf.push(defWF().find(w=>w.t===t)||{t});ck='';save()}});
+document.addEventListener('change',e=>{const t=e.target,i=t.dataset.i;if(i===undefined)return;
+ S.wf[i][t.dataset.f]=t.type==='checkbox'?t.checked:+t.value;save()});
+render();
+if(S.running&&S.J&&!S.J.finished)boot();
+</script></body></html>
